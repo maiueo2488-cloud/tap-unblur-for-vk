@@ -2,9 +2,9 @@
 // 中国語・韓国語を選んでいる人には英語版を出し、対応言語を知らせる
 (function () {
     const TITLES = {
-        en: 'Terms of Service - Tap Unblur for VK',
-        ru: 'Условия использования - Tap Unblur for VK',
-        ja: '利用規約 - Tap Unblur for VK'
+        en: 'Terms of Service - Blur Remover for VK Video',
+        ru: 'Условия использования - Blur Remover for VK Video',
+        ja: '利用規約 - Blur Remover for VK Video'
     };
     const lang = new URLSearchParams(location.search).get('lang') || 'en';
     const show = TITLES[lang] ? lang : 'en';
