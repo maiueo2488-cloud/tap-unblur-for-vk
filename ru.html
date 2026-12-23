@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blur Remover for VK Video – убрать размытие в ВК Видео (расширение Chrome)</title>
+  <meta name="description" content="Расширение Chrome, которое убирает размытие с выбранных превью в ВК Видео. Бесплатно: 20 превью в день. Безлимит: $3 в месяц или $25 в год.">
+  <link rel="alternate" hreflang="en" href="https://maiueo2488-cloud.github.io/tap-unblur-for-vk/">
+  <link rel="alternate" hreflang="ru" href="https://maiueo2488-cloud.github.io/tap-unblur-for-vk/ru.html">
+  <link rel="icon" href="icon128.png">
+  <style>
+    :root {
+      --text: #1f2328; --muted: #5b6472; --bg: #ffffff; --soft: #f5f7fb;
+      --line: #e5e7eb; --accent: #2563eb; --accent-soft: #eff6ff; --warm: #f59e0b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text: #e6edf3; --muted: #9ca3af; --bg: #161b22; --soft: #1f2630;
+        --line: #30363d; --accent: #60a5fa; --accent-soft: #1e3a5f; --warm: #fbbf24;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+    header { padding: 20px 0; border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: inherit; text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    nav a { color: var(--muted); text-decoration: none; margin-left: 16px; font-size: 14px; }
+    nav a:hover { color: var(--accent); }
+    a { color: var(--accent); }
+
+    .hero { padding: 56px 0 40px; }
+    .hero h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.25; margin: 0 0 16px; }
+    .hero p { font-size: 18px; color: var(--muted); margin: 0 0 24px; max-width: 640px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+    .cta { display: inline-block; padding: 12px 20px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+    .cta-note { display: block; margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+    section { padding: 40px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 24px; margin: 0 0 20px; }
+
+    /* How it works: three illustrated steps */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .step { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
+    .step h3 { font-size: 16px; margin: 12px 0 4px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; }
+    .thumb {
+      position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+      background: linear-gradient(135deg, #7c9cff, #9b7bff 45%, #ff9a7b);
+    }
+    .thumb::before {
+      content: ""; position: absolute; inset: 18% 30%; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.85), rgba(255,255,255,0) 70%);
+    }
+    .thumb.blurred > .scene { filter: blur(10px); }
+    .scene { position: absolute; inset: 0; background: inherit; }
+    .thumb.blurred::after {
+      content: "Деликатный контент"; position: absolute; inset: 0; display: grid; place-items: center;
+      background: rgba(20, 24, 32, .45); color: #fff; font-size: 13px; font-weight: 600;
+      backdrop-filter: blur(12px);
+    }
+    .thumb .play {
+      position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+      border-radius: 50%; background: rgba(0,0,0,.55);
+    }
+    .thumb .play::after {
+      content: ""; position: absolute; left: 17px; top: 13px;
+      border-left: 14px solid #fff; border-top: 9px solid transparent; border-bottom: 9px solid transparent;
+    }
+    .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin-top: 10px; }
+    .switch i { width: 34px; height: 20px; border-radius: 10px; background: var(--accent); position: relative; }
+    .switch i::after { content: ""; position: absolute; top: 3px; left: 17px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+
+    /* Pricing */
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .plan { padding: 20px; border: 1px solid var(--line); border-radius: 14px; }
+    .plan.featured { border: 2px solid var(--warm); }
+    .plan h3 { margin: 0 0 4px; font-size: 18px; }
+    .price { font-size: 28px; font-weight: 700; margin: 4px 0 12px; }
+    .price small { font-size: 14px; font-weight: 400; color: var(--muted); }
+    .plan ul { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: 14px; }
+    .fine { margin-top: 16px; font-size: 13px; color: var(--muted); }
+
+    dl { margin: 0; }
+    dt { font-weight: 600; margin-top: 16px; }
+    dd { margin: 4px 0 0; color: var(--muted); }
+
+    footer { padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="#"><img src="icon128.png" alt="">Blur Remover for VK Video</a>
+      <nav>
+        <a href="#how">Как это работает</a>
+        <a href="#pricing">Цены</a>
+        <a href="#faq">Вопросы</a>
+        <a href="#contact">Контакты</a>
+        <a href="index.html" lang="en" hreflang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <span class="badge">Убрать размытие в ВК Видео · расширение Chrome</span>
+      <h1>Смотрите выбранные превью в ВК Видео без размытия.</h1>
+      <p>ВК Видео размывает некоторые превью с предупреждением о деликатном контенте. Blur Remover for VK Video убирает размытие одним нажатием и только с тех превью, которые вы выберете, — вы сами решаете, что смотреть.</p>
+      <a class="cta" href="https://chromewebstore.google.com/detail/bfddenpeeoohlffmmlofmiapnjpfbnjl?hl=ru">Установить для Chrome</a>
+      <span class="cta-note">Работает в Chrome и других браузерах на основе Chromium (Brave, Edge) на vk.com и vkvideo.ru.</span>
+    </div>
+
+    <section id="how">
+      <h2>Как это работает</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="thumb blurred"><div class="scene"></div></div>
+          <h3>1. Включите переключатель</h3>
+          <p>Откройте расширение и включите «Убирать размытие нажатием». Один раз подтвердите, что превью могут содержать изображения деликатного характера.</p>
+          <span class="switch"><i></i>Убирать размытие нажатием</span>
+        </div>
+        <div class="step">
+          <div class="thumb"><div class="scene"></div></div>
+          <h3>2. Нажмите на размытое превью</h3>
+          <p>Размытие исчезнет только с него. Остальные превью останутся размытыми, пока вы на них не нажмёте. Снятое размытие сохраняется везде до следующего дня.</p>
+        </div>
+        <div class="step">
+          <div class="thumb"><div class="scene"></div><span class="play"></span></div>
+          <h3>3. Нажмите ещё раз для просмотра</h3>
+          <p>Второе нажатие открывает видео. Превью без размытия открываются как обычно, одним нажатием.</p>
+        </div>
+      </div>
+      <p class="fine">Расширение меняет только то, как превью выглядят в вашем браузере. Оно не скачивает и не размещает видео и не меняет предупреждения и ограничения, которые VK показывает при воспроизведении.</p>
+    </section>
+
+    <section id="pricing">
+      <h2>Цены</h2>
+      <div class="plans">
+        <div class="plan">
+          <h3>Бесплатно</h3>
+          <div class="price">$0</div>
+          <ul>
+            <li>До 20 превью в день нажатием</li>
+            <li>Одно и то же видео считается один раз в день</li>
+            <li>Снятое размытие сохраняется, пока счётчик не обнулится на следующий день</li>
+          </ul>
+        </div>
+        <div class="plan featured">
+          <h3>Безлимит – на месяц</h3>
+          <div class="price">$3 <small>/ месяц</small></div>
+          <ul>
+            <li>Нажимать не нужно: размытие сразу убрано со всех превью VK</li>
+            <li>Без дневного лимита</li>
+            <li>Отмена в любой момент</li>
+          </ul>
+        </div>
+        <div class="plan featured">
+          <h3>Безлимит – на год</h3>
+          <div class="price">$25 <small>/ год</small></div>
+          <ul>
+            <li>Всё, что входит в месячный план</li>
+            <li>Примерно на 30% выгоднее оплаты по месяцам</li>
+            <li>Отмена в любой момент</li>
+          </ul>
+        </div>
+      </div>
+      <p class="fine"><strong>Карты, выпущенные российскими банками, могут не приниматься к оплате.</strong> Бесплатной версией можно пользоваться без оплаты.</p>
+      <p class="fine">Цены указаны в долларах США. Подписка продлевается автоматически, пока вы её не отмените. Отменить можно в любой момент в расширении («Управление подпиской и отмена»); доступ сохраняется до конца оплаченного периода. Платежи безопасно обрабатывает Stripe через ExtensionPay; мы не видим данные вашей карты.</p>
+    </section>
+
+    <section id="refunds">
+      <h2>Возврат средств</h2>
+      <p>Уже оплаченные суммы, как правило, не возвращаются, в том числе при отмене подписки или если расширение временно перестало работать. Если VK изменит свои страницы, мы начнём исправление, как только узнаем об этом. Если нам придётся закрыть сервис, все подписки перестанут продлеваться, а годовым подписчикам будут возвращены средства за оставшиеся полные месяцы. Возвраты, которых требует закон, выполняются всегда. Подробности — в <a href="terms.html?lang=ru">Условиях использования</a>.</p>
+    </section>
+
+    <section id="faq">
+      <h2>Вопросы и ответы</h2>
+      <dl>
+        <dt>Это официальный продукт VK?</dt>
+        <dd>Нет. Blur Remover for VK Video — независимое расширение, не связанное с VK и не одобренное им.</dd>
+        <dt>Какие данные собирает расширение?</dt>
+        <dd>О вашем просмотре — никаких. Счётчик за день и ID видео, с которых вы сегодня убрали размытие, хранятся только в вашем браузере и удаляются каждый день. При оформлении подписки оплату и ваш адрес электронной почты обрабатывают ExtensionPay и Stripe.</dd>
+        <dt>Работает ли оно на мобильной версии сайта VK?</dt>
+        <dd>Расширение работает на vk.com, vk.ru и vkvideo.ru (включая m.vkvideo.ru) в Chrome и браузерах на основе Chromium на компьютере.</dd>
+        <dt>Расширение перестало работать. Что делать?</dt>
+        <dd>VK иногда меняет свои страницы. Напишите нам и укажите адрес страницы — мы разберёмся.</dd>
+      </dl>
+    </section>
+
+    <section id="contact">
+      <h2>Контакты</h2>
+      <p>Вопросы, проблемы и оплата: <a href="mailto:meguu40@gmail.com">meguu40@gmail.com</a></p>
+      <p class="fine">Разработчик: Kaito Meguro.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a href="terms.html?lang=ru">Условия использования</a> · <a href="#refunds">Возврат средств</a> · <a href="privacy.html">Политика конфиденциальности (на английском)</a> · <a href="legal.html">特定商取引法に基づく表記 (Legal Notice)</a> · <a href="#contact">Контакты</a><br>
+      Blur Remover for VK Video не связан с VK. «VK» — товарный знак соответствующего правообладателя.
+    </div>
+  </footer>
+</body>
+</html>
